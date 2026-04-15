@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tic Tac Toe – Online Multiplayer</title>
+  <meta name="description" content="Play Tic Tac Toe online with friends! Create a room, share the code, and battle from any device." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-x">X</span>
+        <span class="logo-dot">•</span>
+        <span class="logo-o">O</span>
+      </div>
+      <h1 class="title">Tic Tac Toe</h1>
+      <p class="subtitle">Online Multiplayer</p>
+    </header>
+
+    <!-- ========== LOBBY SCREEN ========== -->
+    <div id="lobbyScreen" class="screen">
+      <div class="lobby-card">
+        <div class="lobby-icon">🌐</div>
+        <h2 class="lobby-title">Play Online</h2>
+        <p class="lobby-desc">Create a room and share the code with your friend, or join an existing room!</p>
+
+        <!-- Your Name -->
+        <div class="input-group">
+          <label class="input-label" for="myNameInput">Your Name</label>
+          <div class="player-input-row">
+            <span class="player-badge accent-badge">👤</span>
+            <input type="text" id="myNameInput" class="player-input" placeholder="Enter your name" maxlength="15" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <button class="btn-primary" id="createRoomBtn" onclick="createRoom()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Create Room</span>
+          </button>
+          <div class="divider-row">
+            <span class="divider-line"></span>
+            <span class="divider-text">or</span>
+            <span class="divider-line"></span>
+          </div>
+          <div class="join-row">
+            <input type="text" id="joinCodeInput" class="player-input code-input" placeholder="Room Code" maxlength="6" autocomplete="off" spellcheck="false" />
+            <button class="btn-secondary join-btn" id="joinRoomBtn" onclick="joinRoom()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              Join
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== WAITING SCREEN ========== -->
+    <div id="waitingScreen" class="screen hidden">
+      <div class="lobby-card waiting-card">
+        <div class="lobby-icon">⏳</div>
+        <h2 class="lobby-title">Waiting for Opponent</h2>
+        <p class="lobby-desc">Share this code with your friend:</p>
+
+        <div class="room-code-display">
+          <span class="room-code-text" id="roomCodeDisplay">------</span>
+          <button class="copy-btn" id="copyCodeBtn" onclick="copyRoomCode()" title="Copy code">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <button class="btn-share" id="shareBtn" onclick="shareRoomLink()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share Link
+        </button>
+
+        <div class="waiting-spinner">
+          <div class="spinner-ring"></div>
+        </div>
+
+        <div class="connection-status" id="connectionStatus">Initialising...</div>
+
+        <button class="btn-text" onclick="cancelWaiting()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ========== GAME SCREEN ========== -->
+    <div id="gameScreen" class="screen hidden">
+
+      <!-- Connection banner -->
+      <div class="connection-banner" id="connectionBanner">
+        <div class="conn-dot"></div>
+        <span id="connBannerText">Connected</span>
+      </div>
+
+      <!-- Score Board -->
+      <div class="scoreboard" id="scoreboard">
+        <div class="score-card" id="scoreCardX">
+          <div class="score-player-symbol x-symbol">X</div>
+          <div class="score-info">
+            <div class="score-name" id="scoreNameX">Player 1</div>
+            <div class="score-value" id="scoreX">0</div>
+          </div>
+          <div class="score-label">Wins</div>
+          <div class="you-badge hidden" id="youBadgeX">YOU</div>
+        </div>
+
+        <div class="score-divider">
+          <div class="score-draws-box">
+            <div class="score-draws-val" id="scoreDraws">0</div>
+            <div class="score-draws-label">Draws</div>
+          </div>
+        </div>
+
+        <div class="score-card" id="scoreCardO">
+          <div class="score-player-symbol o-symbol">O</div>
+          <div class="score-info">
+            <div class="score-name" id="scoreNameO">Player 2</div>
+            <div class="score-value" id="scoreO">0</div>
+          </div>
+          <div class="score-label">Wins</div>
+          <div class="you-badge hidden" id="youBadgeO">YOU</div>
+        </div>
+      </div>
+
+      <!-- Turn Indicator -->
+      <div class="turn-indicator" id="turnIndicator">
+        <div class="turn-avatar" id="turnAvatar">X</div>
+        <div class="turn-text" id="turnText">Player 1's turn</div>
+      </div>
+
+      <!-- Game Board -->
+      <div class="board-wrapper">
+        <div class="board" id="board" role="grid" aria-label="Tic Tac Toe Board">
+          <button class="cell" id="cell-0" aria-label="Row 1, Column 1" onclick="handleCellClick(0)"></button>
+          <button class="cell" id="cell-1" aria-label="Row 1, Column 2" onclick="handleCellClick(1)"></button>
+          <button class="cell" id="cell-2" aria-label="Row 1, Column 3" onclick="handleCellClick(2)"></button>
+          <button class="cell" id="cell-3" aria-label="Row 2, Column 1" onclick="handleCellClick(3)"></button>
+          <button class="cell" id="cell-4" aria-label="Row 2, Column 2" onclick="handleCellClick(4)"></button>
+          <button class="cell" id="cell-5" aria-label="Row 2, Column 3" onclick="handleCellClick(5)"></button>
+          <button class="cell" id="cell-6" aria-label="Row 3, Column 1" onclick="handleCellClick(6)"></button>
+          <button class="cell" id="cell-7" aria-label="Row 3, Column 2" onclick="handleCellClick(7)"></button>
+          <button class="cell" id="cell-8" aria-label="Row 3, Column 3" onclick="handleCellClick(8)"></button>
+        </div>
+
+        <!-- Win line overlay -->
+        <svg class="win-line-svg" id="winLineSvg" viewBox="0 0 3 3" xmlns="http://www.w3.org/2000/svg">
+          <line id="winLine" x1="0" y1="0" x2="0" y2="0" stroke="url(#winGrad)" stroke-width="0.15" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="winGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#a78bfa" />
+              <stop offset="100%" style="stop-color:#f472b6" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Game Controls -->
+      <div class="controls" id="controls">
+        <button class="btn-secondary" id="resetRoundBtn" onclick="requestNewRound()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.13"/></svg>
+          New Round
+        </button>
+        <button class="btn-danger" id="leaveGameBtn" onclick="confirmLeave()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Leave
+        </button>
+      </div>
+
+    </div><!-- /gameScreen -->
+  </div><!-- /container -->
+
+  <!-- Result Modal -->
+  <div class="modal-overlay hidden" id="resultModal">
+    <div class="modal result-modal" id="resultModalBox">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 class="result-title" id="resultTitle">Player 1 Wins!</h2>
+      <p class="result-desc" id="resultDesc">Congratulations on a great game!</p>
+      <div class="result-actions">
+        <button class="btn-primary" onclick="closeResultAndNextRound()">
+          <span>Play Again</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.13"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Leave Modal -->
+  <div class="modal-overlay hidden" id="confirmModal">
+    <div class="modal confirm-modal" id="confirmModalBox">
+      <div class="modal-icon">⚠️</div>
+      <h2 class="modal-title">Leave Game?</h2>
+      <p class="modal-desc">You'll be disconnected from your opponent.</p>
+      <div class="result-actions">
+        <button class="btn-danger" onclick="executeLeave()">Yes, Leave</button>
+        <button class="btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disconnected Modal -->
+  <div class="modal-overlay hidden" id="disconnectedModal">
+    <div class="modal confirm-modal">
+      <div class="modal-icon">😔</div>
+      <h2 class="modal-title">Opponent Disconnected</h2>
+      <p class="modal-desc">Your opponent has left the game.</p>
+      <div class="result-actions">
+        <button class="btn-primary" onclick="goToLobby()">
+          <span>Back to Lobby</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- PeerJS Library (WebRTC peer-to-peer) -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
